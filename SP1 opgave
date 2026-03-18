@@ -1,0 +1,220 @@
+import java.util.ArrayList;
+
+public class Band {
+
+    private String name;
+    private char genre;
+
+    private int fans = 1000;
+    private int maxFans = 5000;
+    private int fameLevel = 1;
+    private int xp = 0;
+    private double money = 500.0;
+    private boolean active = true;
+
+    private ArrayList<String> repertoire = new ArrayList<>();
+
+    public Band(String name, char genre) {
+        this.name = name;
+        this.genre = genre;
+
+        repertoire.add("First Song");
+        repertoire.add("Second Song");
+        repertoire.add("Third Song");
+    }
+
+    public void printBandProfile() {
+        System.out.println("=== " + name.toUpperCase() + " (" + getGenreName() + ") ===");
+        System.out.println("Fame Level: " + fameLevel + " | Fans: " + fans + "/" + maxFans);
+        System.out.println("Money: $" + String.format("%.2f", money));
+        System.out.println("XP: " + xp);
+        System.out.println("Active: " + active);
+        System.out.println("Status: " + getStatusTitle());
+
+        printRepertoire();
+        System.out.println();
+    }
+
+    public void playGig(int venueCapacity, int attendance) {
+        double percent = (double) attendance / venueCapacity * 100;
+
+        System.out.println(name + " plays to " + attendance + " people! (" + (int)percent + "% full)");
+
+        int beforeFans = fans;
+        double beforeMoney = money;
+
+        if (percent > 80) {
+            gainFans(450);
+            System.out.println("Great show!");
+        } else {
+            gainFans(150);
+        }
+
+        earnMoney(3000);
+
+        System.out.println("Fans: " + beforeFans + " -> " + fans);
+        System.out.println("Money: $" + beforeMoney + " -> $" + money);
+        System.out.println();
+    }
+
+    public void gainFans(int amount) {
+        fans += amount;
+        if (fans > maxFans) fans = maxFans;
+    }
+
+    public void loseFans(int amount) {
+        fans -= amount;
+        if (fans <= 0) {
+            fans = 0;
+            active = false;
+            System.out.println(name + " has broken up...");
+        }
+    }
+
+    public void earnMoney(double amount) {
+        money += amount;
+    }
+
+    public boolean spendMoney(double amount) {
+        if (money >= amount) {
+            money -= amount;
+            return true;
+        }
+        return false;
+    }
+
+    public void addXP(int amount) {
+        xp += amount;
+        System.out.println(name + " gains " + amount + " XP!");
+
+        if (xp >= 2000 * fameLevel) {
+            System.out.println("Ready to level up!");
+            levelUp();
+        }
+    }
+
+    public void levelUp() {
+        fameLevel++;
+        xp = 0;
+        maxFans *= 3;
+        System.out.println(name + " leveled up! Now level " + fameLevel);
+    }
+
+    public boolean isLosingRelevance() {
+        return fans < (maxFans * 0.25);
+    }
+
+    public boolean isActive() {
+        return active;
+    }
+
+    public double getFanPercentage() {
+        return (double) fans / maxFans * 100;
+    }
+
+    public void printRepertoire() {
+        System.out.println("Repertoire (" + repertoire.size() + " songs):");
+        for (String s : repertoire) {
+            System.out.println("- " + s);
+        }
+    }
+
+    public String getStatusTitle() {
+        switch (fameLevel) {
+            case 1: return "Unknown - Playing in garages";
+            case 2: return "Local Hero - Small venues";
+            case 3: return "Rising Star - Festivals";
+            case 4: return "Mainstream - Arena tours";
+            case 5: return "Superstar - Stadiums";
+            default: return "Legend";
+        }
+    }
+
+    public String getGenreName() {
+        switch (genre) {
+            case 'R': return "Rock";
+            case 'E': return "Electronic";
+            case 'H': return "HipHop";
+            case 'P': return "Pop";
+            default: return "Unknown";
+        }
+    }
+
+    public int getFans() {
+        return fans;
+    }
+
+    public String getName() {
+        return name;
+    }
+}
+Main.java
+public class Main {
+    public static void main(String[] args) {
+
+        Band myBand = new Band("The Static Waves", 'R');
+        Band rival = new Band("Neon Disaster", 'E');
+
+        myBand.printBandProfile();
+        rival.printBandProfile();
+
+        System.out.println("=== SUMMER FESTIVAL ===");
+
+        myBand.playGig(2000, 1800);
+        rival.playGig(2000, 1650);
+
+        myBand.addXP(2500);
+        rival.addXP(1800);
+
+        if (myBand.spendMoney(2000)) {
+            System.out.println(myBand.getName() + " bought new gear!");
+        }
+
+        if (myBand.getFans() > rival.getFans()) {
+            System.out.println(myBand.getName() + " is dominating the scene!");
+        } else {
+            System.out.println(rival.getName() + " is winning!");
+        }
+
+        if (myBand.isLosingRelevance()) {
+            System.out.println("WARNING: " + myBand.getName() + " is losing relevance!");
+        }
+
+        System.out.println("\n=== FINAL STATUS ===");
+
+        myBand.printBandProfile();
+        rival.printBandProfile();
+    }
+}
+Iteration 1–3 (kort forklaring til aflevering)
+// Iteration 1:
+// Startede med simple variable (name, fans, money osv.) og String[] repertoire.
+// Alt var i main → rodet men fungerede.
+
+// Iteration 2:
+// Tilføjede if/else (fame, fans, events)
+// Lavede loops til repertoire
+// Simulerede gigs og random events
+
+// Iteration 3:
+// Flyttede logik til metoder:
+// playGig(), gainFans(), addXP(), osv.
+// Main blev meget kortere og mere læsbar
+
+// Iteration 4:
+// Lavede Band klasse
+// Brugte objekter (flere bands)
+// Koden blev mere genbrugelig og overskuelig
+Refleksion 
+// Hvad var svært:
+// At holde styr på mange variable og hvornår ting skulle opdateres
+
+// Hvad ville jeg gøre anderledes:
+// Starte tidligere med klasser i stedet for alt i main
+
+// Hvordan blev koden bedre:
+// Metoder og objekter gjorde det meget mere overskueligt
+// Nemmere at udvide (fx flere bands)
+
+// Hvad kunne tilføjes:
+// Events, flere songs, bedre økonomi, battle system
